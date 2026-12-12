@@ -5,8 +5,10 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "studio": "npm run build && node dist/main.js",
-    "studio:mock": "npm run build && cross-env LLM_PROVIDER=mock node dist/main.js",
+    "serve": "npm run build && node dist/main.js",
+    "serve:mock": "npm run build && cross-env LLM_PROVIDER=mock node dist/main.js",
+    "studio": "npm run build && node dist/cli.js",
+    "studio:mock": "npm run build && cross-env LLM_PROVIDER=mock node dist/cli.js",
     "postinstall": "playwright install chromium"
   },
   "dependencies": {
@@ -14,11 +16,16 @@
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/event-emitter": "^12.0.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/platform-socket.io": "^12.6.3",
+    "@nestjs/serve-static": "^12.1.1",
+    "@nestjs/websockets": "^12.6.3",
     "bottleneck": "^2.19.5",
     "dotenv": "^18.0.10",
     "playwright": "^1.66.0",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

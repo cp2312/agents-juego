@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pixel Studio · panel de prueba</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; background:#14141c; color:#e8e8f0; max-width:860px; margin:24px auto; padding:0 16px; }
+  form { display:flex; gap:8px; } input { flex:1; padding:8px; border-radius:6px; border:1px solid #444; background:#1e1e2a; color:inherit; }
+  button { padding:8px 16px; border:0; border-radius:6px; background:#7c5cff; color:#fff; cursor:pointer; }
+  #conn { font-size:13px; opacity:.7; } #log { margin-top:16px; background:#0c0c12; border-radius:8px; padding:12px; height:420px; overflow:auto; font:13px/1.6 ui-monospace,monospace; }
+  .msg{color:#9aa} .error{color:#ff7b7b} .done{color:#7dffa1} .job{color:#ffd166} a{color:#8ab4ff}
+</style>
+</head>
+<body>
+<h2>🏢 Pixel Studio</h2>
+<div id="conn">conectando…</div>
+<form id="f"><input id="idea" placeholder="Describe tu juego…" value="un gato que recoge arepas que caen del cielo"><button>Encargar</button></form>
+<div id="log"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const NAMES = { producer:'🎬 La Jefa', designer:'🎨 Valentina', programmer:'💻 Don Jairo', tester:'🐛 Pipe' };
+const n = a => NAMES[a] || a;
+const log = document.getElementById('log');
+function add(html, cls='') {
+  const d = document.createElement('div'); d.className = cls; d.innerHTML = html;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tag = e => e.jobId ? `<small>[${esc(e.jobId.slice(-8))}]</small> ` : '';
+
+const socket = io();
+socket.on('connect', () => document.getElementById('conn').textContent = '🟢 conectado');
+socket.on('disconnect', () => document.getElementById('conn').textContent = '🔴 desconectado');
+socket.on('agent.status', e => add(`${tag(e)}${n(e.agent)} · ${esc(e.text)}`, e.state));
+socket.on('agent.message', e => add(`${tag(e)}💬 ${n(e.from)} → ${n(e.to)}: ${esc(e.text)}`, 'msg'));
+socket.on('agent.usage', e => add(`${tag(e)}📊 ${n(e.agent)}: ${e.inputTokens} entrada / ${e.outputTokens} salida`, 'msg'));
+socket.on('job.update', e => {
+  const link = e.status === 'done' ? ` · <a target="_blank" href="/play/${e.jobId}/index.html">¡Jugar!</a>` : '';
+  add(`${tag(e)}📋 encargo ${e.status}${e.error ? ': ' + esc(e.error) : ''}${link}`, 'job');
+});
+
+document.getElementById('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const idea = document.getElementById('idea').value;
+  const r = await fetch('/games', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ idea }) });
+  const j = await r.json();
+  add(`➡️ POST /games → ${esc(JSON.stringify(j))}`, 'job');
+});
+</script>
+</body>
+</html>

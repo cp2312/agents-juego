@@ -33,8 +33,8 @@ export class StudioService {
     private readonly tester: TesterAgent,
   ) {}
 
-  async createGame(idea: string): Promise<StudioResult> {
-    const folder = resolve('games', `${slug(idea)}-${Date.now()}`);
+  async createGame(idea: string, gameId = makeGameId(idea)): Promise<StudioResult> {
+    const folder = resolve('games', gameId);
     await mkdir(folder, { recursive: true });
 
     this.events.status(this.id, 'working', `Nuevo encargo: "${idea}"`);
@@ -83,6 +83,10 @@ export class StudioService {
     );
     return result;
   }
+}
+
+export function makeGameId(idea: string) {
+  return `${slug(idea)}-${Date.now()}`;
 }
 
 function slug(text: string) {
