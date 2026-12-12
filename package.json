@@ -1,0 +1,28 @@
+{
+  "name": "pixel-studio",
+  "version": "0.1.0",
+  "description": "Estudio de videojuegos hecho por agentes de IA (fase 1: consola)",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "studio": "npm run build && node dist/main.js",
+    "studio:mock": "npm run build && cross-env LLM_PROVIDER=mock node dist/main.js",
+    "postinstall": "playwright install chromium"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/event-emitter": "^12.0.3",
+    "bottleneck": "^2.19.5",
+    "dotenv": "^18.0.10",
+    "playwright": "^1.66.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "cross-env": "^10.1.0",
+    "typescript": "^7.0.2"
+  }
+}
